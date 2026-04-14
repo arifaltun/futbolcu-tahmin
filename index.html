@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Kim Bu Futbolcu?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --pitch:  #0a180a;
+      --paper:  #f2e8d5;
+      --paper2: #e4d5b8;
+      --red:    #9b2335;
+      --red2:   #7a1828;
+      --navy:   #1a2744;
+      --navy2:  #243560;
+      --gold:   #c5a028;
+      --gold2:  #dab83f;
+      --cream:  #f5edd6;
+      --ink:    #1a0e07;
+      --muted:  #8a7a65;
+      --correct:#27ae60;
+      --wrong:  #c0392b;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+    body {
+      font-family:'Oswald',Impact,'Arial Narrow',sans-serif;
+      background-color:var(--pitch);
+      background-image:
+        repeating-linear-gradient(0deg,transparent,transparent 49px,rgba(255,255,255,.038) 49px,rgba(255,255,255,.038) 50px),
+        repeating-linear-gradient(90deg,transparent,transparent 49px,rgba(255,255,255,.018) 49px,rgba(255,255,255,.018) 50px);
+      min-height:100vh;
+      display:flex;flex-direction:column;align-items:center;
+      padding:24px 14px 48px;
+    }
+
+    /* ── PROGRAM SHELL ── */
+    .program {
+      width:100%;max-width:860px;
+      background:var(--paper);
+      box-shadow:-10px 0 0 var(--red), 0 32px 80px rgba(0,0,0,.85), 0 0 0 2px var(--gold);
+      position:relative;overflow:hidden;
+    }
+    /* paper grain */
+    .program::after {
+      content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='4'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E");
+      mix-blend-mode:multiply;
+    }
+
+    .screen{display:none;}
+    .screen.active{display:block;}
+
+    /* ─────────────────────────────────────
+       START — PROGRAM COVER
+    ───────────────────────────────────── */
+    .cover {
+      background:var(--red);
+      padding:36px 36px 44px;
+      text-align:center;
+      position:relative;overflow:hidden;
+    }
+    .cover::before {
+      content:'';position:absolute;inset:0;
+      background:
+        radial-gradient(ellipse at 50% 20%,rgba(255,255,255,.07),transparent 60%),
+        repeating-linear-gradient(45deg,transparent,transparent 18px,rgba(0,0,0,.04) 18px,rgba(0,0,0,.04) 19px);
+      pointer-events:none;
+    }
+    .cover-topband {
+      display:flex;justify-content:space-between;align-items:center;
+      padding-bottom:14px;border-bottom:1px solid rgba(197,160,40,.35);
+      margin-bottom:28px;position:relative;z-index:1;
+    }
+    .cover-badge {
+      font-family:'Bebas Neue',Impact,sans-serif;
+      font-size:.85rem;letter-spacing:2px;
+      color:var(--gold);border:1px solid var(--gold);padding:4px 10px;
+    }
+    .cover-season {
+      font-family:'Bebas Neue',Impact,sans-serif;
+      font-size:.95rem;letter-spacing:3px;color:rgba(245,237,214,.6);
+    }
+    .cover-title {
+      font-family:'Bebas Neue',Impact,sans-serif;
+      font-size:clamp(3.4rem,11vw,6.8rem);
+      line-height:.88;letter-spacing:4px;
+      color:var(--cream);text-shadow:4px 4px 0 rgba(0,0,0,.28);
+      margin-bottom:10px;position:relative;z-index:1;
+    }
+    .cover-sub {
+      font-size:1rem;letter-spacing:5px;
+      color:var(--gold);text-transform:uppercase;
+      margin-bottom:28px;position:relative;z-index:1;
+    }
+    .gold-line {
+      height:2px;
+      background:linear-gradient(90deg,transparent,var(--gold),transparent);
+      margin:0 0 28px;position:relative;z-index:1;
+    }
+    .cover-feats {
+      display:flex;justify-content:center;gap:36px;flex-wrap:wrap;
+      margin-bottom:28px;position:relative;z-index:1;
+    }
+    .cf-item{text-align:center;}
+    .cf-val{font-family:'Bebas Neue',Impact,sans-serif;font-size:1.9rem;color:var(--gold);display:block;}
+    .cf-lbl{font-size:.7rem;letter-spacing:1.5px;color:rgba(245,237,214,.6);text-transform:uppercase;}
+
+    .cover-opts{position:relative;z-index:1;margin-bottom:26px;}
+    .cover-opts-lbl{font-family:'Bebas Neue',Impact,sans-serif;font-size:.78rem;letter-spacing:2px;color:rgba(245,237,214,.55);margin-bottom:10px;}
+    .cover-opts-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;}
+    .opt-btn {
+      font-family:'Bebas Neue',Impact,sans-serif;font-size:1.05rem;letter-spacing:1px;
+      color:var(--cream);background:transparent;border:2px solid rgba(245,237,214,.28);
+      padding:8px 22px;cursor:pointer;transition:all .14s;
+    }
+    .opt-btn.sel,.opt-btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(197,160,40,.1);}
+    .cover-start {
+      position:relative;z-index:1;display:block;width:100%;max-width:340px;margin:0 auto;
+      font-family:'Bebas Neue',Impact,sans-serif;font-size:1.55rem;letter-spacing:4px;
+      background:var(--gold);color:var(--ink);border:none;padding:15px 32px;
+      cursor:pointer;transition:all .14s;
+    }
+    .cover-start:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 6px 22px rgba(0,0,0,.35);}
+
+    /* ─────────────────────────────────────
+       GAME — SCOREBOARD BAR
+    ───────────────────────────────────── */
+    .scoreboard {
+      background:var(--navy);
+      display:flex;align-items:stretch;
+      border-bottom:3px solid var(--gold);
+      position:relative;z-index:1;
+    }
+    .sb-cell {
+      padding:10px 16px;
+      font-family:'Bebas Neue',Impact,sans-serif;font-size:.95rem;letter-spacing:2px;
+      color:var(--cream);
+      border-right:1px solid rgba(255,255,255,.07);
+      display:flex;align-items:center;gap:6px;
+    }
+    .sb-cell.mid{flex:1;justify-content:center;font-size:1rem;color:var(--gold);}
+    .sb-cell .val{color:var(--gold);font-size:1.25rem;}
+    .sb-streak{background:rgba(197,160,40,.14);border-left:1px solid var(--gold);color:var(--gold);}
+
+    /* timer strip */
+    .timer-strip{height:6px;background:rgba(0,0,0,.14);position:relative;z-index:1;}
+    .timer-fill{height:100%;transition:width 1s linear,background .5s;background:var(--gold);}
+
+    /* ─────────────────────────────────────
+       QUESTION AREA — ON PAPER
+    ───────────────────────────────────── */
+    .question-area{padding:22px 24px;border-bottom:2px solid var(--paper2);position:relative;z-index:1;}
+    .question-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+    .diff-stamp {
+      font-family:'Bebas Neue',Impact,sans-serif;font-size:.9rem;letter-spacing:2px;
+      border:2px solid;padding:4px 14px;display:inline-block;
+    }
+    .diff-easy  {color:var(--correct);border-color:var(--correct);}
+    .diff-medium{color:#e67e22;border-color:#e67e22;}
+    .diff-hard  {color:var(--wrong);border-color:var(--wrong);}
+    .q-meta-right{display:flex;align-items:center;gap:14px;}
+    .clubs-lbl{font-size:.75rem;letter-spacing:1px;color:var(--muted);}
+    .timer-num{
+      font-family:'Bebas Neue',Impact,sans-serif;font-size:1.75rem;
+      color:var(--ink);min-width:36px;text-align:right;transition:color .3s;
+    }
+    .timer-num.red{color:var(--wrong);}
+    .q-caption{
+      font-family:'Bebas Neue',Impact,sans-serif;font-size:.72rem;letter-spacing:3px;
+      color:var(--muted);text-align:center;margin-bottom:18px;
+    }
+
+    /* ─────────────────────────────────────
+       PANINI STICKERS
+    ───────────────────────────────────── */
+    .stickers-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;}
+    .sticker-slot{display:flex;flex-direction:column;align-items:center;gap:7px;opacity:0;animation:stickerDrop .42s ease forwards;}
+    @keyframes stickerDrop{from{opacity:0;transform:translateY(-22px) rotate(6deg);}to{opacity:1;transform:translateY(0) rotate(var(--r,0deg));}}
+    .sticker{
+      width:74px;background:#fff;padding:3px;
+      box-shadow:2px 4px 10px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.06);
+      transition:transform .18s,box-shadow .18s;cursor:default;
+    }
+    .sticker:hover{transform:rotate(0deg) scale(1.12) translateY(-4px) !important;box-shadow:4px 8px 22px rgba(0,0,0,.38);z-index:10;position:relative;}
+    .sticker-band{
+      height:16px;display:flex;align-items:center;justify-content:center;
+      font-family:'Bebas Neue',Impact,sans-serif;font-size:7.5px;letter-spacing:.6px;
+      color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);padding:0 3px;text-align:center;line-height:1;
+    }
+    .sticker-body{background:#f0f0f0;height:56px;display:flex;align-items:center;justify-content:center;border:1px solid #e0e0e0;}
+    .sticker-body img{width:44px;height:44px;object-fit:contain;}
+    .sb-txt{font-family:'Bebas Neue',Impact,sans-serif;font-size:13px;color:#333;letter-spacing:.4px;text-align:center;padding:4px;line-height:1.2;}
+    .sticker-lbl{font-size:.6rem;color:var(--muted);text-align:center;max-width:78px;line-height:1.25;letter-spacing:.3px;}
+    .arrow-s{font-size:18px;color:var(--red);font-weight:900;flex-shrink:0;opacity:.7;}
+
+    .mystery-slot{
+      width:74px;height:76px;border:3px dashed var(--red);
+      background:repeating-linear-gradient(45deg,#f2e8d5,#f2e8d5 5px,#e4d5b8 5px,#e4d5b8 10px);
+      display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;
+      animation:mPulse 1.4s ease infinite;
+    }
+    @keyframes mPulse{0%,100%{border-color:var(--red);}50%{border-color:var(--gold);}}
+    .mystery-q{font-family:'Bebas Neue',Impact,sans-serif;font-size:34px;color:var(--red);line-height:1;}
+    .mystery-sub{font-family:'Bebas Neue',Impact,sans-serif;font-size:7px;color:var(--muted);letter-spacing:1px;}
+    .mystery-lbl{font-family:'Bebas Neue',Impact,sans-serif;font-size:.62rem;color:var(--red);letter-spacing:1px;}
+
+    /* ─────────────────────────────────────
+       TEAM SHEET (ANSWER AREA)
+    ───────────────────────────────────── */
+    .teamsheet{background:var(--navy);padding:20px 24px;border-top:3px solid var(--gold);position:relative;z-index:1;}
+    .ts-lbl{font-family:'Bebas Neue',Impact,sans-serif;font-size:.82rem;letter-spacing:3px;color:var(--gold);margin-bottom:10px;}
+    .ts-input{
+      width:100%;background:rgba(255,255,255,.04);
+      border:none;border-bottom:3px solid var(--gold);
+      color:var(--cream);font-family:'Bebas Neue',Impact,sans-serif;
+      font-size:1.55rem;letter-spacing:3px;padding:10px 4px;outline:none;transition:border-color .18s;
+    }
+    .ts-input::placeholder{color:rgba(245,237,214,.28);font-size:1.15rem;letter-spacing:2px;}
+    .ts-input:focus{border-bottom-color:#fff;}
+    .ts-input.correct{border-bottom-color:var(--correct);color:var(--correct);}
+    .ts-input.wrong{border-bottom-color:var(--wrong);color:var(--wrong);animation:shake .35s ease;}
+    @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+    .ts-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;}
+    .stamp-btn{
+      font-family:'Bebas Neue',Impact,sans-serif;font-size:.92rem;letter-spacing:1.5px;
+      border:2px solid;background:transparent;cursor:pointer;padding:8px 18px;
+      transition:all .13s;text-transform:uppercase;
+    }
+    .stamp-btn:disabled{opacity:.32;cursor:not-allowed;}
+    .s-hint  {color:var(--gold);border-color:var(--gold);}
+    .s-hint:not(:disabled):hover{background:var(--gold);color:var(--navy);}
+    .s-submit{color:var(--cream);border-color:var(--cream);}
+    .s-submit:hover{background:var(--cream);color:var(--navy);}
+    .s-skip  {margin-left:auto;color:rgba(245,237,214,.38);border-color:rgba(245,237,214,.2);}
+    .s-skip:hover{border-color:rgba(245,237,214,.5);color:rgba(245,237,214,.7);}
+
+    .hints-area{margin-top:14px;display:flex;flex-direction:column;gap:6px;}
+    .hint-line{font-size:.84rem;color:var(--gold);display:flex;align-items:flex-start;gap:6px;letter-spacing:.4px;animation:slideIn .24s ease;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:none;}}
+
+    /* ─────────────────────────────────────
+       RESULT OVERLAY
+    ───────────────────────────────────── */
+    .overlay{position:fixed;inset:0;background:rgba(10,24,10,.88);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:300;animation:fadeIn .22s ease;}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .result-card{background:var(--paper);border:4px solid var(--gold);max-width:480px;width:92%;animation:stampIn .3s ease;overflow:hidden;}
+    @keyframes stampIn{from{transform:scale(.72) rotate(-3deg);opacity:0;}to{transform:none;opacity:1;}}
+    .result-hd{background:var(--red);padding:18px 24px;text-align:center;border-bottom:3px solid var(--gold);}
+    .result-hd.ok{background:var(--correct);}
+    .res-icon{font-size:50px;display:block;margin-bottom:6px;}
+    .res-title{font-family:'Bebas Neue',Impact,sans-serif;font-size:2.4rem;letter-spacing:4px;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.28);}
+    .result-body{padding:20px 24px;}
+    .res-player{font-family:'Bebas Neue',Impact,sans-serif;font-size:1.85rem;letter-spacing:2px;color:var(--ink);margin-bottom:4px;}
+    .res-nat{font-size:.82rem;color:var(--muted);letter-spacing:1px;margin-bottom:8px;}
+    .res-pts{font-family:'Bebas Neue',Impact,sans-serif;font-size:1.15rem;letter-spacing:2px;color:var(--red);margin-bottom:14px;}
+    .res-clubs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px;}
+    .res-tag{font-size:.7rem;color:var(--muted);border:1px solid var(--paper2);padding:3px 10px;letter-spacing:.4px;}
+    .res-next{width:100%;font-family:'Bebas Neue',Impact,sans-serif;font-size:1.25rem;letter-spacing:3px;background:var(--navy);color:var(--gold);border:none;padding:14px;cursor:pointer;transition:background .14s;}
+    .res-next:hover{background:var(--navy2);}
+
+    /* ─────────────────────────────────────
+       END SCREEN
+    ───────────────────────────────────── */
+    .end-cover{background:var(--navy);padding:40px 32px;text-align:center;border-bottom:3px solid var(--gold);}
+    .end-lbl{font-family:'Bebas Neue',Impact,sans-serif;font-size:.92rem;letter-spacing:4px;color:var(--gold);margin-bottom:6px;}
+    .end-score{font-family:'Bebas Neue',Impact,sans-serif;font-size:clamp(4rem,14vw,8rem);letter-spacing:4px;color:var(--cream);line-height:1;text-shadow:0 0 60px rgba(197,160,40,.4);margin-bottom:8px;}
+    .end-stars{font-size:36px;letter-spacing:6px;margin:8px 0;}
+    .end-perf{font-size:.85rem;letter-spacing:2px;color:rgba(245,237,214,.55);margin-top:8px;}
+    .end-stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);}
+    .stat-box{padding:20px 10px;text-align:center;border-right:1px solid var(--paper2);}
+    .stat-box:last-child{border-right:none;}
+    .stat-val{font-family:'Bebas Neue',Impact,sans-serif;font-size:2.4rem;color:var(--red);display:block;}
+    .stat-lbl{font-size:.68rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:4px;display:block;}
+    .end-actions{background:var(--paper);padding:22px 24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;border-top:2px solid var(--paper2);}
+
+    /* ─────────────────────────────────────
+       MUTE / MISC
+    ───────────────────────────────────── */
+    .mute-btn{position:fixed;top:16px;right:16px;z-index:999;background:var(--navy);border:2px solid var(--gold);color:var(--gold);font-size:16px;cursor:pointer;width:40px;height:40px;display:flex;align-items:center;justify-content:center;transition:all .14s;font-family:'Bebas Neue',Impact,sans-serif;}
+    .mute-btn:hover{background:var(--gold);color:var(--navy);}
+
+    @media(max-width:600px){
+      body{padding:10px 10px 32px;}
+      .program{box-shadow:-6px 0 0 var(--red),0 20px 40px rgba(0,0,0,.8);}
+      .cover-title{font-size:3.4rem;}
+      .sticker{width:60px;}
+      .sticker-band{height:13px;font-size:6.5px;}
+      .sticker-body{height:46px;}
+      .sticker-body img{width:36px;height:36px;}
+      .mystery-slot{width:60px;height:62px;}
+      .mystery-q{font-size:26px;}
+      .end-stats{grid-template-columns:1fr 1fr;}
+      .scoreboard{flex-wrap:wrap;}
+    }
+  </style>
+</head>
+<body>
+
+<button class="mute-btn" id="mute-btn" onclick="toggleMute()">🔊</button>
+
+<div class="program">
+
+  <!-- ═══ START ═══ -->
+  <div id="start-screen" class="screen active">
+    <div class="cover">
+      <h1 class="cover-title">KİM BU<br>FUTBOLCU?</h1>
+      <p class="cover-sub">Kariyer Tahmin Oyunu</p>
+      <div class="gold-line"></div>
+      <div class="cover-feats">
+        <div class="cf-item"><span class="cf-val">100+</span><span class="cf-lbl">Futbolcu</span></div>
+        <div class="cf-item"><span class="cf-val">3</span><span class="cf-lbl">Zorluk</span></div>
+        <div class="cf-item"><span class="cf-val">⏱</span><span class="cf-lbl">Süre</span></div>
+        <div class="cf-item"><span class="cf-val">🔊</span><span class="cf-lbl">Sesler</span></div>
+      </div>
+      <div class="gold-line"></div>
+      <div class="cover-opts">
+        <div class="cover-opts-lbl">KAÇ SORU?</div>
+        <div class="cover-opts-row">
+          <button class="opt-btn sel" onclick="setQ(20,this)">20</button>
+          <button class="opt-btn" onclick="setQ(50,this)">50</button>
+          <button class="opt-btn" onclick="setQ(100,this)">100</button>
+        </div>
+      </div>
+      <button class="cover-start" onclick="startGame()">OYUNU BAŞLAT ›</button>
+    </div>
+  </div>
+
+  <!-- ═══ GAME ═══ -->
+  <div id="game-screen" class="screen">
+    <div class="scoreboard">
+      <div class="sb-cell">PUAN <span class="val" id="score-val">0</span></div>
+      <div class="sb-cell mid">KİM BU FUTBOLCU?</div>
+      <div class="sb-cell sb-streak" id="streak-cell" style="display:none">🔥 <span id="streak-val">0</span> SERİ</div>
+      <div class="sb-cell" id="prog-text">1 / 20</div>
+    </div>
+    <div class="timer-strip"><div class="timer-fill" id="timer-fill"></div></div>
+
+    <div class="question-area">
+      <div class="question-meta">
+        <div class="diff-stamp diff-easy" id="diff-label">KOLAY</div>
+        <div class="q-meta-right">
+          <div class="clubs-lbl" id="club-count"></div>
+          <div class="timer-num" id="timer-num">30</div>
+        </div>
+      </div>
+      <div class="q-caption">BU KARİYER HANGİ FUTBOLCUYA AİT?</div>
+      <div class="stickers-row" id="clubs-row"></div>
+    </div>
+
+    <div class="teamsheet">
+      <div class="ts-lbl">OYUNCU TAHMİNİNİZ</div>
+      <input id="guess-inp" class="ts-input" type="text" placeholder="Adını yaz..." autocomplete="off" spellcheck="false"/>
+      <div class="ts-actions">
+        <button class="stamp-btn s-hint" id="hint-btn" onclick="useHint()">💡 İPUCU (<span id="hints-left">3</span>)</button>
+        <button class="stamp-btn s-submit" onclick="submitGuess()">GÖNDER ↵</button>
+        <button class="stamp-btn s-skip" onclick="skip()">GEÇ →</button>
+      </div>
+      <div class="hints-area" id="hint-box"></div>
+    </div>
+  </div>
+
+  <!-- ═══ END ═══ -->
+  <div id="end-screen" class="screen">
+    <div class="end-cover">
+      <div class="end-lbl">OYUN BİTTİ — SONUÇ</div>
+      <div class="end-score" id="final-score">0</div>
+      <div class="end-stars" id="final-stars">⭐⭐⭐</div>
+      <div class="end-perf" id="perf-msg"></div>
+    </div>
+    <div class="end-stats">
+      <div class="stat-box"><span class="stat-val" id="st-cor">0</span><span class="stat-lbl">Doğru</span></div>
+      <div class="stat-box"><span class="stat-val" id="st-wrg" style="color:var(--wrong)">0</span><span class="stat-lbl">Yanlış</span></div>
+      <div class="stat-box"><span class="stat-val" id="st-str" style="color:var(--gold)">0</span><span class="stat-lbl">Max Seri</span></div>
+    </div>
+    <div class="end-actions">
+      <button class="stamp-btn s-submit" onclick="startGame()">🔄 TEKRAR OYNA</button>
+      <button class="stamp-btn s-hint" onclick="showScreen('start-screen')">🏠 MENÜ</button>
+    </div>
+  </div>
+
+</div><!-- .program -->
+
+<script>
+// ═══ AUDIO ═══
+const Sound={
+  ctx:null,muted:false,
+  init(){if(!this.ctx)this.ctx=new(window.AudioContext||window.webkitAudioContext)();if(this.ctx.state==='suspended')this.ctx.resume();},
+  tone(f,d,t='sine',v=.26,delay=0){if(this.muted)return;try{this.init();const o=this.ctx.createOscillator(),g=this.ctx.createGain(),n=this.ctx.currentTime;o.connect(g);g.connect(this.ctx.destination);o.type=t;o.frequency.value=f;g.gain.setValueAtTime(0,n+delay);g.gain.linearRampToValueAtTime(v,n+delay+.01);g.gain.exponentialRampToValueAtTime(.001,n+delay+d);o.start(n+delay);o.stop(n+delay+d+.06);}catch(e){}},
+  correct(){[523,659,784,1047].forEach((f,i)=>this.tone(f,.28,'sine',.25,i*.09));},
+  wrong(){[280,220,160].forEach((f,i)=>this.tone(f,.18,'sawtooth',.28,i*.07));},
+  tick(){this.tone(850,.05,'square',.12);},
+  hint(){this.tone(440,.1,'sine',.18);this.tone(550,.16,'sine',.18,.1);},
+  streak(){[523,587,659,784,880,1047].forEach((f,i)=>this.tone(f,.14,'sine',.23,i*.065));},
+  fanfare(){[523,523,659,784].forEach((f,i)=>this.tone(f,.22,'sine',.24,i*.11));this.tone(1047,.4,'sine',.24,.36);},
+};
+let _muted=false;
+function toggleMute(){_muted=!_muted;Sound.muted=_muted;document.getElementById('mute-btn').textContent=_muted?'🔇':'🔊';}
+
+// ═══ CLUBS ═══
+const C={
+  arsenal:      {n:'Arsenal',      s:'ARS',c1:'#EF0107',c2:'#FFFFFF',fd:57},
+  chelsea:      {n:'Chelsea',      s:'CHE',c1:'#034694',c2:'#FFFFFF',fd:61},
+  everton:      {n:'Everton',      s:'EVE',c1:'#003399',c2:'#FFFFFF',fd:62},
+  liverpool:    {n:'Liverpool',    s:'LFC',c1:'#C8102E',c2:'#F6EB61',fd:64},
+  man_city:     {n:'Man City',     s:'MCI',c1:'#6CABDD',c2:'#1C2C5B',fd:65},
+  man_united:   {n:'Man United',   s:'MUN',c1:'#DA291C',c2:'#FBE122',fd:66},
+  tottenham:    {n:'Tottenham',    s:'TOT',c1:'#132257',c2:'#FFFFFF',fd:73},
+  west_ham:     {n:'West Ham',     s:'WHU',c1:'#7A263A',c2:'#1BB1E7',fd:563},
+  newcastle:    {n:'Newcastle',    s:'NEW',c1:'#000000',c2:'#FFFFFF'},
+  fulham:       {n:'Fulham',       s:'FUL',c1:'#CC0000',c2:'#000000'},
+  bolton:       {n:'Bolton',       s:'BWA',c1:'#003580',c2:'#FFFFFF'},
+  sunderland:   {n:'Sunderland',   s:'SUN',c1:'#CC0000',c2:'#FFFFFF'},
+  crystal_palace:{n:'C. Palace',   s:'CPA',c1:'#1B458F',c2:'#C4122E'},
+  nycfc:        {n:'NYCFC',        s:'NYC',c1:'#6CACE4',c2:'#00285E'},
+  dc_united:    {n:'DC United',    s:'DCU',c1:'#000000',c2:'#C41230'},
+  atletico_madrid:{n:'Atl. Madrid',s:'ATM',c1:'#CB3524',c2:'#FFFFFF',fd:78},
+  barcelona:    {n:'Barcelona',    s:'FCB',c1:'#004D98',c2:'#A50044',fd:81},
+  real_madrid:  {n:'Real Madrid',  s:'RMA',c1:'#FEBE10',c2:'#00529F',fd:86},
+  real_sociedad:{n:'R. Sociedad',  s:'RSO',c1:'#0066CC',c2:'#FFFFFF',fd:87},
+  valencia:     {n:'Valencia',     s:'VCF',c1:'#FF6600',c2:'#000000',fd:95},
+  villarreal:   {n:'Villarreal',   s:'VIL',c1:'#FFD700',c2:'#004D98'},
+  real_betis:   {n:'Real Betis',   s:'RBB',c1:'#00954C',c2:'#FFFFFF'},
+  mallorca:     {n:'Mallorca',     s:'RCD',c1:'#CC0000',c2:'#FFD700'},
+  sevilla:      {n:'Sevilla',      s:'SEV',c1:'#D2001A',c2:'#FFFFFF'},
+  ac_milan:     {n:'AC Milan',     s:'ACM',c1:'#FB090B',c2:'#000000',fd:98},
+  inter:        {n:'Inter Milan',  s:'INT',c1:'#003399',c2:'#000000',fd:108},
+  juventus:     {n:'Juventus',     s:'JUV',c1:'#000000',c2:'#FFFFFF',fd:109},
+  napoli:       {n:'Napoli',       s:'SSC',c1:'#009DCA',c2:'#FFFFFF',fd:114},
+  roma:         {n:'Roma',         s:'ASR',c1:'#8B0000',c2:'#FFD700',fd:115},
+  lazio:        {n:'Lazio',        s:'LAZ',c1:'#87CEEB',c2:'#FFFFFF',fd:113},
+  parma:        {n:'Parma',        s:'PAR',c1:'#FFD700',c2:'#003087'},
+  fiorentina:   {n:'Fiorentina',   s:'FIO',c1:'#6B2C64',c2:'#FFFFFF'},
+  dortmund:     {n:'Dortmund',     s:'BVB',c1:'#FFD700',c2:'#000000',fd:4},
+  leverkusen:   {n:'Leverkusen',   s:'B04',c1:'#CC0000',c2:'#000000',fd:3},
+  bayern_munich:{n:'Bayern',       s:'FCB',c1:'#DC052D',c2:'#0066B2'},
+  schalke:      {n:'Schalke 04',   s:'S04',c1:'#004D9E',c2:'#FFFFFF'},
+  werder_bremen:{n:'W. Bremen',    s:'WER',c1:'#1D9053',c2:'#FFFFFF'},
+  vfb_stuttgart:{n:'Stuttgart',    s:'VFB',c1:'#CC0000',c2:'#FFFFFF'},
+  psg:          {n:'PSG',          s:'PSG',c1:'#004170',c2:'#DA291C',fd:524},
+  marseille:    {n:'Marseille',    s:'OM', c1:'#009DCA',c2:'#FFFFFF',fd:516},
+  monaco:       {n:'Monaco',       s:'ASM',c1:'#CC0000',c2:'#FFFFFF',fd:548},
+  lyon:         {n:'Lyon',         s:'OL', c1:'#003087',c2:'#CC0000'},
+  lens:         {n:'Lens',         s:'RCL',c1:'#FFCC00',c2:'#CC0000'},
+  metz:         {n:'Metz',         s:'FCM',c1:'#7B2D8B',c2:'#FFFFFF'},
+  guingamp:     {n:'Guingamp',     s:'EAG',c1:'#CC0000',c2:'#000000'},
+  le_mans:      {n:'Le Mans',      s:'MUC',c1:'#CC0000',c2:'#000000'},
+  ajax:         {n:'Ajax',         s:'AJX',c1:'#D2122E',c2:'#FFFFFF',fd:678},
+  psv:          {n:'PSV',          s:'PSV',c1:'#ED1C24',c2:'#FFFFFF',fd:682},
+  groningen:    {n:'Groningen',    s:'FCG',c1:'#009B48',c2:'#FFFFFF',fd:674},
+  galatasaray:  {n:'Galatasaray',  s:'GS', c1:'#CC0000',c2:'#FFD700'},
+  fenerbahce:   {n:'Fenerbahçe',   s:'FB', c1:'#003F87',c2:'#FFD700'},
+  besiktas:     {n:'Beşiktaş',     s:'BJK',c1:'#000000',c2:'#FFFFFF'},
+  trabzonspor:  {n:'Trabzonspor',  s:'TS', c1:'#862633',c2:'#00529B'},
+  basaksehir:   {n:'Başakşehir',   s:'İBB',c1:'#FF6600',c2:'#000080'},
+  antalyaspor:  {n:'Antalyaspor',  s:'ANT',c1:'#C8102E',c2:'#FFFFFF'},
+  sivasspor:    {n:'Sivasspor',    s:'SİV',c1:'#CC0000',c2:'#FFFFFF'},
+  torino:       {n:'Torino',       s:'TOR',c1:'#8B1A1A',c2:'#FFFFFF'},
+  sporting_cp:  {n:'Sporting CP',  s:'SCP',c1:'#009B48',c2:'#FFD700'},
+  porto:        {n:'Porto',        s:'FCP',c1:'#003087',c2:'#FFD700'},
+  santos:       {n:'Santos',       s:'SFC',c1:'#000000',c2:'#FFFFFF'},
+  gremio:       {n:'Grêmio',       s:'GRE',c1:'#1E5CBC',c2:'#000000'},
+  flamengo:     {n:'Flamengo',     s:'FLA',c1:'#CC0000',c2:'#000000'},
+  corinthians:  {n:'Corinthians',  s:'COR',c1:'#000000',c2:'#FFFFFF'},
+  atletico_mineiro:{n:'Atl.Mineiro',s:'CAM',c1:'#000000',c2:'#FFFFFF'},
+  boca_juniors: {n:'Boca Juniors', s:'BOC',c1:'#003082',c2:'#FFED00'},
+  river_plate:  {n:'River Plate',  s:'CRP',c1:'#CC0000',c2:'#FFFFFF'},
+  cruzeiro:     {n:'Cruzeiro',     s:'CRU',c1:'#003087',c2:'#FFFFFF'},
+  lech_poznan:  {n:'Lech Poznan',  s:'LEP',c1:'#004D98',c2:'#FFFFFF'},
+  dinamo_zagreb:{n:'Din. Zagreb',  s:'GNK',c1:'#1E5CBD',c2:'#FFFFFF'},
+  dynamo_kyiv:  {n:'Dynamo Kyiv',  s:'DNK',c1:'#003087',c2:'#FFFFFF'},
+  malmo:        {n:'Malmö FF',     s:'MFF',c1:'#008CD5',c2:'#FFFFFF'},
+  beveren:      {n:'Beveren',      s:'BEV',c1:'#FFD700',c2:'#000000'},
+  metalurh_donetsk:{n:'Metall.Don',s:'MET',c1:'#CC6600',c2:'#000000'},
+  olympiakos:   {n:'Olympiakos',   s:'OLY',c1:'#CC0000',c2:'#FFFFFF'},
+  al_nassr:     {n:'Al-Nassr',     s:'ANF',c1:'#FFD700',c2:'#003087'},
+  al_hilal:     {n:'Al-Hilal',     s:'HIL',c1:'#003087',c2:'#FFFFFF'},
+  la_galaxy:    {n:'LA Galaxy',    s:'LAG',c1:'#00245D',c2:'#FFD100'},
+  guangzhou:    {n:'Guangzhou',    s:'GFC',c1:'#CC0000',c2:'#FFCC00'},
+  shanghai:     {n:'Shanghai',     s:'SHA',c1:'#E2001A',c2:'#FFFFFF'},
+  anzhi:        {n:'Anzhi',        s:'ANZ',c1:'#FF7200',c2:'#000000'},
+  montreal:     {n:'Montréal',     s:'CFM',c1:'#00A9E0',c2:'#000000'},
+  aston_villa:  {n:'Aston Villa',  s:'AVL',c1:'#670E36',c2:'#95BFE5'},
+  derby:        {n:'Derby County', s:'DCF',c1:'#000000',c2:'#FFFFFF'},
+  nice:         {n:'Nice',         s:'OGC',c1:'#CC0000',c2:'#000000'},
+};
+
+function stickerHTML(key){
+  const club=C[key];
+  if(!club)return`<div class="sticker"><div class="sticker-band" style="background:#555">???</div><div class="sticker-body"><span class="sb-txt">?</span></div></div>`;
+  const grad=`linear-gradient(90deg,${club.c1},${club.c2})`;
+  const url=club.fd?`https://crests.football-data.org/${club.fd}.png`:null;
+  const img=url
+    ?`<img src="${url}" alt="${club.n}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'sb-txt',textContent:'${club.s}'}))">`
+    :`<span class="sb-txt">${club.s}</span>`;
+  return`<div class="sticker"><div class="sticker-band" style="background:${grad}">${club.n}</div><div class="sticker-body">${img}</div></div>`;
+}
+
+// ═══ PLAYERS ═══
+const PLAYERS=[
+  // EASY
+  {d:1,name:'Cristiano Ronaldo',alt:['CR7','C.Ronaldo'],nat:'Portekiz',
+   clubs:['sporting_cp','man_united','real_madrid','juventus','man_united','al_nassr'],
+   hints:['Portekizli süperyıldız forvet','5 Ballon d\'Or sahibi','CR7 olarak bilinir']},
+  {d:1,name:'Zlatan Ibrahimović',alt:['Ibra','Zlatan','Ibrahimovic'],nat:'İsveç',
+   clubs:['malmo','ajax','juventus','inter','barcelona','ac_milan','psg','man_united','la_galaxy'],
+   hints:['İsveçli dev forvet','500+ profesyonel gol','PSG ve Man United\'da forma giydi']},
+  {d:1,name:'Ronaldinho',alt:['Ronaldinho Gaucho'],nat:'Brezilya',
+   clubs:['gremio','psg','barcelona','ac_milan','flamengo','atletico_mineiro'],
+   hints:['Gülümsemesiyle tanınan Brezilyalı','2005 Ballon d\'Or','Barcelona\'nın efsanevi 10\'u']},
+  {d:1,name:'Neymar Jr',alt:['Neymar','Ney'],nat:'Brezilya',
+   clubs:['santos','barcelona','psg','al_hilal','santos'],
+   hints:['Brezilyalı hızlı kanat','222M€ dünya rekoru transfer','Santos altyapısından çıktı']},
+  {d:1,name:'Ronaldo Nazário',alt:['R9','O Fenomeno','Ronaldo Fenomeno','Ronaldo'],nat:'Brezilya',
+   clubs:['psv','barcelona','inter','real_madrid','ac_milan','corinthians'],
+   hints:['Brezilyalı efsane golcü','2 Dünya Kupası + 3 Ballon d\'Or','O Fenomeno lakabıyla bilinir']},
+  {d:1,name:'Didier Drogba',alt:['Drogba'],nat:'Fildişi Sahili',
+   clubs:['le_mans','guingamp','marseille','chelsea','shanghai','galatasaray','montreal','chelsea'],
+   hints:['Fildişi Sahilli güçlü forvet','Chelsea\'nin en büyük efsanesi','2012 ŞL finalinde gol + penaltı']},
+  {d:1,name:'Thierry Henry',alt:['Henry','Titi'],nat:'Fransa',
+   clubs:['monaco','juventus','arsenal','barcelona'],
+   hints:['Fransız efsane sol kanat','Arsenal\'in tüm zamanlar golcüsü','1998 Dünya Kupası şampiyonu']},
+  {d:1,name:'Fernando Torres',alt:['Torres','El Niño'],nat:'İspanya',
+   clubs:['atletico_madrid','liverpool','chelsea','ac_milan','atletico_madrid'],
+   hints:['İspanyol golcü forvet','Liverpool\'da fırtına kopardı','50M£ ile Chelsea\'ye tarihi transfer']},
+  {d:1,name:'Mesut Özil',alt:['Ozil','Mesut Ozil'],nat:'Almanya',
+   clubs:['schalke','werder_bremen','real_madrid','arsenal','fenerbahce','basaksehir'],
+   hints:['Alman-Türk kökenli oyun kurucu','Arsenal\'in uzun yıllar 10 numarası','2014 Dünya Kupası şampiyonu']},
+  {d:1,name:'Luka Modrić',alt:['Modric','Luka Modric'],nat:'Hırvatistan',
+   clubs:['dinamo_zagreb','tottenham','real_madrid'],
+   hints:['Hırvat zarif orta saha','2018 Ballon d\'Or','Real Madrid\'de yıllarca kaptan']},
+  {d:1,name:'David Beckham',alt:['Beckham'],nat:'İngiltere',
+   clubs:['man_united','real_madrid','la_galaxy','ac_milan','psg'],
+   hints:['İngiliz orta saha ikonu','Serbest vuruşlarda efsaneleşti','Inter Miami\'nin sahibi']},
+  {d:1,name:'Kaka',alt:['Ricardo Kaka','Kaká'],nat:'Brezilya',
+   clubs:['ac_milan','real_madrid','ac_milan'],
+   hints:['Brezilyalı zarif orta saha','2007 Ballon d\'Or','AC Milan → 65M€ → Real Madrid']},
+  {d:1,name:'Carlos Tevez',alt:['Tevez','Carlitos','Apache'],nat:'Arjantin',
+   clubs:['boca_juniors','west_ham','man_united','man_city','juventus','shanghai','boca_juniors'],
+   hints:['Arjantinli enerjik golcü','Hem United hem City\'de oynadı','Boca Juniors efsanesi']},
+  {d:1,name:'Luis Suárez',alt:['Suarez','El Pistolero'],nat:'Uruguay',
+   clubs:['groningen','ajax','liverpool','barcelona','atletico_madrid'],
+   hints:['Uruguaylı golcü','Liverpool\'da 31 lig golü (2013-14)','Ajax, Liverpool ve Barcelona']},
+  {d:1,name:'Wayne Rooney',alt:['Rooney'],nat:'İngiltere',
+   clubs:['everton','man_united','everton','dc_united','derby'],
+   hints:['İngiliz efsane forvet','Man United\'ın tüm zamanlar golcüsü','16 yaşında Everton\'da debut']},
+  {d:1,name:'Frank Lampard',alt:['Lampard','Super Frank'],nat:'İngiltere',
+   clubs:['west_ham','chelsea','man_city','nycfc'],
+   hints:['İngiliz orta saha golcüsü','Chelsea efsanesi','200+ Premier League golü']},
+  {d:1,name:'Andriy Shevchenko',alt:['Shevchenko','Sheva'],nat:'Ukrayna',
+   clubs:['dynamo_kyiv','ac_milan','chelsea','dynamo_kyiv'],
+   hints:['Ukraynalı efsane golcü','2004 Ballon d\'Or','AC Milan\'da zirve, Chelsea\'de sönük']},
+  {d:1,name:'Robert Lewandowski',alt:['Lewandowski','Lewy'],nat:'Polonya',
+   clubs:['lech_poznan','dortmund','bayern_munich','barcelona'],
+   hints:['Polonyalı seçkin golcü','Bundesliga\'nın rekor golcüsü','Müller\'in 40 gol rekorunu kırdı']},
+  // MEDIUM
+  {d:2,name:'Alexis Sánchez',alt:['Alexis Sanchez','El Niño Maravilla'],nat:'Şili',
+   clubs:['barcelona','arsenal','man_united','inter','marseille','inter'],
+   hints:['Şilili çift kanatlı forvet','Arsenal\'de çok sevildi','Inter\'de kariyerini toparladı']},
+  {d:2,name:"Samuel Eto'o",alt:["Etoo","Eto'o"],nat:'Kamerun',
+   clubs:['real_madrid','mallorca','barcelona','inter','anzhi','chelsea','everton','antalyaspor'],
+   hints:['Kamerunlu golcü','İki kulüpte Şampiyonlar Ligi kazandı','Afrika\'nın 4 kez en iyisi']},
+  {d:2,name:'Nicolas Anelka',alt:['Anelka','Le Sulk'],nat:'Fransa',
+   clubs:['arsenal','real_madrid','psg','man_city','fenerbahce','bolton','chelsea'],
+   hints:['Fransız golcü','Le Sulk lakabı','Çok kulüp değiştirmesiyle tanındı']},
+  {d:2,name:'David Silva',alt:['Silva','El Mago'],nat:'İspanya',
+   clubs:['valencia','man_city','real_sociedad'],
+   hints:['İspanyol yaratıcı orta saha','El Mago lakabı','Man City\'de 10 yıl']},
+  {d:2,name:'Roberto Carlos',alt:['Roberto Carlos'],nat:'Brezilya',
+   clubs:['inter','real_madrid','fenerbahce','anzhi','corinthians'],
+   hints:['Brezilyalı efsane sol bek','Tarihin en iyi sol beki','İnanılmaz serbest vuruş golleri']},
+  {d:2,name:'Rivaldo',alt:['Rivaldo Ferreira'],nat:'Brezilya',
+   clubs:['barcelona','ac_milan','galatasaray','cruzeiro'],
+   hints:['Brezilyalı yaratıcı forvet','1999 Ballon d\'Or','Barcelona\'da altın çağ']},
+  {d:2,name:'Wesley Sneijder',alt:['Sneijder'],nat:'Hollanda',
+   clubs:['ajax','real_madrid','inter','galatasaray','nice'],
+   hints:['Hollandalı yaratıcı orta saha','Inter\'de treble kazandı','Galatasaray\'da büyük başarı']},
+  {d:2,name:'Arjen Robben',alt:['Robben'],nat:'Hollanda',
+   clubs:['psv','chelsea','real_madrid','bayern_munich','groningen'],
+   hints:['Hollandalı hızlı sağ kanat','Sık sakatlanmasıyla ünlü','Bayern Munich\'de efsaneleşti']},
+  {d:2,name:'Arda Turan',alt:['Arda'],nat:'Türkiye',
+   clubs:['galatasaray','atletico_madrid','barcelona','basaksehir','galatasaray'],
+   hints:['Türk futbolunun yıldızı','Atlético Madrid\'de muhteşem sezonlar','Barcelona transferi çok konuşuldu']},
+  {d:2,name:'Emre Belözoğlu',alt:['Emre','Emre Belozoglu'],nat:'Türkiye',
+   clubs:['galatasaray','inter','newcastle','atletico_madrid','fenerbahce','basaksehir'],
+   hints:['Türk futbolunun efsane orta sahası','Inter Milan\'da ŞL oynadı','GS ve FB\'de kaptan']},
+  {d:2,name:'Dimitar Berbatov',alt:['Berbatov'],nat:'Bulgaristan',
+   clubs:['leverkusen','tottenham','man_united','fulham','monaco'],
+   hints:['Bulgar şık golcü','Man United\'da PL şampiyonluğu','Leverkusen → Tottenham → Man United']},
+  {d:2,name:'Cesc Fàbregas',alt:['Fabregas','Cesc Fabregas','Cesc'],nat:'İspanya',
+   clubs:['arsenal','barcelona','chelsea','monaco'],
+   hints:['İspanyol yaratıcı orta saha','Arsenal\'de 16 yaşında debut','Barcelona ve Chelsea\'de de oynadı']},
+  {d:2,name:'Emmanuel Adebayor',alt:['Adebayor'],nat:'Togo',
+   clubs:['monaco','arsenal','man_city','real_madrid','tottenham','crystal_palace'],
+   hints:['Togolu uzun boylu forvet','Arsenal → Man City geçişi büyük tartışma','Real Madrid\'de kısa bir geçiş']},
+  {d:2,name:'Robert Pires',alt:['Pires'],nat:'Fransa',
+   clubs:['metz','marseille','arsenal','villarreal','aston_villa'],
+   hints:['Fransız sol kanat','Arsenal Invincibles\'ın kilit ismi','2001-02 PFA Yılın Oyuncusu']},
+  {d:2,name:'Xabi Alonso',alt:['Alonso','Xabi'],nat:'İspanya',
+   clubs:['real_sociedad','liverpool','real_madrid','leverkusen'],
+   hints:['İspanyol defansif orta saha','Liverpool ve Real Madrid\'de parlak kariyer','Leverkusen\'de oynadı, sonra teknik direktör oldu']},
+  {d:2,name:'Patrick Kluivert',alt:['Kluivert'],nat:'Hollanda',
+   clubs:['ajax','barcelona','newcastle','valencia'],
+   hints:['Hollandalı golcü','Ajax\'ta genç yaşta ŞL finalinde gol','Barcelona\'da uzun kariyer']},
+  {d:2,name:'George Weah',alt:['Weah'],nat:'Liberya',
+   clubs:['monaco','psg','ac_milan','chelsea'],
+   hints:['Liberya asıllı efsane forvet','1995 Ballon d\'Or — Afrika\'dan ilk','Sonradan Liberya cumhurbaşkanı oldu']},
+  {d:2,name:'Robinho',alt:['Robson de Souza'],nat:'Brezilya',
+   clubs:['santos','real_madrid','man_city','ac_milan','guangzhou','atletico_mineiro','sivasspor'],
+   hints:['Brezilyalı hızlı kanat','Santos altyapısından yetişti','2008\'de Man City\'ye rekor transfer']},
+  {d:2,name:'Hasan Şükür',alt:['Hasan Sukur'],nat:'Türkiye',
+   clubs:['galatasaray','torino','inter','parma','galatasaray'],
+   hints:['Türk futbolunun efsane golcüsü','2002 WC\'de en hızlı gol (11 sn)','Galatasaray\'ın sembol ismi']},
+  // HARD
+  {d:3,name:'Clarence Seedorf',alt:['Seedorf'],nat:'Hollanda',
+   clubs:['ajax','real_madrid','inter','ac_milan'],
+   hints:['Hollandalı güçlü orta saha','4 farklı kulüpte ŞL kazanan tek oyuncu','Ajax → Madrid → Inter → Milan']},
+  {d:3,name:'Romário',alt:['Romario'],nat:'Brezilya',
+   clubs:['psv','barcelona','flamengo','valencia'],
+   hints:['Kısa yapılı Brezilyalı golcü','1994 Dünya Kupası şampiyonu ve golcüsü','PSV ve Barcelona\'da kariyer']},
+  {d:3,name:'Samir Nasri',alt:['Nasri'],nat:'Fransa',
+   clubs:['marseille','arsenal','man_city','sevilla','west_ham'],
+   hints:['Fransız yaratıcı orta saha','Arsenal\'den Man City\'ye geçişi eleştirildi','Man City\'de PL şampiyonluğu']},
+  {d:3,name:'Yaya Touré',alt:['Yaya Toure','Toure'],nat:'Fildişi Sahili',
+   clubs:['beveren','metalurh_donetsk','olympiakos','monaco','barcelona','man_city'],
+   hints:['Fildişi Sahilli güçlü orta saha','Hem Barcelona hem Man City\'de şampiyonluk','4 kez arda arda PL\'de en iyi Afrika oyuncusu']},
+  {d:3,name:'Emmanuel Petit',alt:['Petit'],nat:'Fransa',
+   clubs:['monaco','arsenal','barcelona','chelsea','valencia'],
+   hints:['Fransız defansif orta saha','1998 WC finalinde gol attı','Arsenal\'de Vieira ile tarihi ikili']},
+  {d:3,name:'Marc Overmars',alt:['Overmars'],nat:'Hollanda',
+   clubs:['ajax','arsenal','barcelona'],
+   hints:['Hollandalı hızlı sol kanat','Ajax → Arsenal → Barcelona rotası','Hız ve tekniğiyle tanındı']},
+  {d:3,name:'Adriano',alt:['Adriano Leite','Imperador'],nat:'Brezilya',
+   clubs:['flamengo','inter','parma','fiorentina','corinthians'],
+   hints:['Brezilyalı güçlü forvet','İmparator lakabıyla anılır','Inter\'de doruk dönemini yaşadı']},
+  {d:3,name:'Hernan Crespo',alt:['Crespo'],nat:'Arjantin',
+   clubs:['river_plate','parma','lazio','inter','chelsea','ac_milan'],
+   hints:['Arjantinli teknik golcü','Seri A\'da çok aktif kariyer','Chelsea ve AC Milan\'da da oynadı']},
+  {d:3,name:'Mark van Bommel',alt:['Van Bommel','van Bommel'],nat:'Hollanda',
+   clubs:['psv','barcelona','bayern_munich','ac_milan','vfb_stuttgart'],
+   hints:['Hollandalı sert defansif orta saha','PSV ve Barcelona\'da şampiyonluk','Kart cezaları ve disiplinli oyunuyla ünlü']},
+  {d:3,name:'El-Hadji Diouf',alt:['Diouf'],nat:'Senegal',
+   clubs:['lens','liverpool','bolton','sunderland'],
+   hints:['Senegalli forvet/kanat','Liverpool\'da bekleneni veremedi','Bolton\'da en verimli dönemini yaşadı']},
+  {d:3,name:'Nihat Kahveci',alt:['Nihat'],nat:'Türkiye',
+   clubs:['besiktas','real_sociedad','villarreal','fenerbahce'],
+   hints:['Türk golcü forvet','Real Sociedad\'da şov yaptı','İspanya\'yı sallayan Türk oyuncu']},
+];
+
+// ═══ HELPERS ═══
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();}
+function isMatch(input,p){const n=norm(input);const cands=[p.name,...(p.alt||[])].map(norm);if(cands.some(c=>c===n))return true;const ws=n.split(' ').filter(Boolean);return ws.length>=1&&cands.some(c=>ws.every(w=>c.includes(w)));}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function pts(t,h){return Math.max(10,100+t*2-h*20);}
+
+// ═══ CONFETTI ═══
+function confetti(){
+  const cv=Object.assign(document.createElement('canvas'),{style:'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:998;'});
+  document.body.appendChild(cv);const ctx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const P=Array.from({length:85},()=>({x:Math.random()*cv.width,y:Math.random()*-120,vx:(Math.random()-.5)*4,vy:Math.random()*3+2,rot:Math.random()*360,rv:(Math.random()-.5)*7,w:Math.random()*13+5,h:Math.random()*6+3,col:['#c5a028','#9b2335','#27ae60','#1a2744','#f2e8d5'][Math.floor(Math.random()*5)]}));
+  let fr=0;(function draw(){ctx.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.rot+=p.rv;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.col;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});if(++fr<90)requestAnimationFrame(draw);else cv.remove();})();
+}
+
+// ═══ GAME STATE ═══
+const G={queue:[],idx:0,score:0,streak:0,maxStreak:0,correct:0,wrong:0,hintsLeft:3,hintsUsed:0,timer:null,timeLeft:30,answered:false,qCount:20};
+const TIME={1:40,2:30,3:20};
+
+// ═══ SCREEN ═══
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+// ═══ SETUP ═══
+let _qCount=20;
+function setQ(n,btn){_qCount=n;document.querySelectorAll('.cover-opts-row .opt-btn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');}
+
+function startGame(){
+  Sound.fanfare();
+  const easy=shuffle(PLAYERS.filter(p=>p.d===1));
+  const med=shuffle(PLAYERS.filter(p=>p.d===2));
+  const hard=shuffle(PLAYERS.filter(p=>p.d===3));
+  const total=_qCount===99?PLAYERS.length:_qCount;
+  const eN=Math.ceil(total*.40),mN=Math.ceil(total*.40),hN=total-eN-mN;
+  G.queue=[...easy.slice(0,Math.min(eN,easy.length)),...med.slice(0,Math.min(mN,med.length)),...hard.slice(0,Math.min(hN,hard.length))].slice(0,total);
+  G.idx=0;G.score=0;G.streak=0;G.maxStreak=0;G.correct=0;G.wrong=0;
+  document.getElementById('score-val').textContent=0;
+  document.getElementById('streak-cell').style.display='none';
+  showScreen('game-screen');loadQ();
+}
+
+// ═══ LOAD QUESTION ═══
+const ROTS=['-2deg','1.5deg','-1deg','2.5deg','-.5deg','1deg','-1.8deg','2deg'];
+function loadQ(){
+  if(G.idx>=G.queue.length){endGame();return;}
+  G.answered=false;G.hintsLeft=3;G.hintsUsed=0;
+  const p=G.queue[G.idx];
+  // diff label
+  const dl=document.getElementById('diff-label');
+  dl.textContent=['','KOLAY','ORTA','ZOR'][p.d];
+  dl.className='diff-stamp '+['','diff-easy','diff-medium','diff-hard'][p.d];
+  document.getElementById('prog-text').textContent=`${G.idx+1} / ${G.queue.length}`;
+  document.getElementById('score-val').textContent=G.score;
+  document.getElementById('hints-left').textContent=G.hintsLeft;
+  document.getElementById('hint-btn').disabled=false;
+  document.getElementById('hint-box').innerHTML='';
+  document.getElementById('club-count').textContent=p.clubs.length+' KULÜP';
+  const inp=document.getElementById('guess-inp');
+  inp.value='';inp.className='ts-input';inp.focus();
+  // render stickers
+  const row=document.getElementById('clubs-row');row.innerHTML='';
+  p.clubs.forEach((key,i)=>{
+    if(i>0){const a=document.createElement('span');a.className='arrow-s';a.textContent='→';row.appendChild(a);}
+    const slot=document.createElement('div');slot.className='sticker-slot';
+    slot.style.animationDelay=`${i*.08}s`;slot.style.setProperty('--r',ROTS[i%ROTS.length]);
+    const name=C[key]?.n||key;
+    slot.innerHTML=`${stickerHTML(key)}<div class="sticker-lbl">${name}</div>`;
+    row.appendChild(slot);
+  });
+  const am=document.createElement('span');am.className='arrow-s';am.textContent='→';row.appendChild(am);
+  const ms=document.createElement('div');ms.className='sticker-slot';ms.style.animationDelay=`${p.clubs.length*.08}s`;ms.style.setProperty('--r','0deg');
+  ms.innerHTML=`<div class="mystery-slot"><div class="mystery-q">?</div><div class="mystery-sub">EKSİK</div></div><div class="mystery-lbl">KİM?</div>`;
+  row.appendChild(ms);
+  startTimer(p.d);
+}
+
+// ═══ TIMER ═══
+function startTimer(d){
+  clearInterval(G.timer);G.timeLeft=TIME[d]||30;updateTimer();
+  G.timer=setInterval(()=>{G.timeLeft--;updateTimer();if(G.timeLeft<=5)Sound.tick();if(G.timeLeft<=0){clearInterval(G.timer);timeUp();}},1000);
+}
+function updateTimer(){
+  const max=TIME[G.queue[G.idx]?.d||2];
+  const pct=Math.max(0,G.timeLeft/max*100);
+  const fill=document.getElementById('timer-fill');
+  fill.style.width=pct+'%';
+  fill.style.background=pct>55?'var(--gold)':pct>25?'#e67e22':'var(--wrong)';
+  const num=document.getElementById('timer-num');
+  num.textContent=G.timeLeft;
+  num.className='timer-num'+(G.timeLeft<=10?' red':'');
+}
+function timeUp(){if(G.answered)return;G.answered=true;G.wrong++;G.streak=0;Sound.wrong();updateStreak();showResult(false,G.queue[G.idx]);}
+
+// ═══ SUBMIT / SKIP ═══
+function submitGuess(){
+  if(G.answered)return;
+  const inp=document.getElementById('guess-inp');const val=inp.value.trim();
+  if(!val){inp.focus();return;}
+  const p=G.queue[G.idx];clearInterval(G.timer);G.answered=true;
+  if(isMatch(val,p)){
+    G.correct++;G.streak++;if(G.streak>G.maxStreak)G.maxStreak=G.streak;
+    const bonus=pts(G.timeLeft,G.hintsUsed)+(G.streak>1?(G.streak-1)*15:0);
+    G.score+=bonus;inp.className='ts-input correct';Sound.correct();
+    if(G.streak>=3)setTimeout(()=>Sound.streak(),350);
+    confetti();updateStreak();setTimeout(()=>showResult(true,p,bonus),420);
+  }else{
+    G.wrong++;G.streak=0;inp.className='ts-input wrong';Sound.wrong();updateStreak();setTimeout(()=>showResult(false,p),500);
+  }
+}
+function skip(){if(G.answered)return;clearInterval(G.timer);G.answered=true;G.wrong++;G.streak=0;updateStreak();showResult(false,G.queue[G.idx],0,true);}
+function updateStreak(){const c=document.getElementById('streak-cell');document.getElementById('streak-val').textContent=G.streak;c.style.display=G.streak>=2?'flex':'none';}
+
+// ═══ HINTS ═══
+function useHint(){
+  if(G.hintsLeft<=0||G.answered)return;
+  const p=G.queue[G.idx];const i=3-G.hintsLeft;
+  G.hintsLeft--;G.hintsUsed++;
+  document.getElementById('hints-left').textContent=G.hintsLeft;
+  if(G.hintsLeft===0)document.getElementById('hint-btn').disabled=true;
+  Sound.hint();
+  const texts=[`🌍 Uyruk: ${p.nat}`,p.hints[0]||'—',p.hints[1]||'—'];
+  const box=document.getElementById('hint-box');
+  const line=document.createElement('div');line.className='hint-line';
+  line.innerHTML=`<span>💡</span> ${texts[i]}`;box.appendChild(line);
+}
+
+// ═══ RESULT ═══
+function showResult(ok,p,bonus=0,skipped=false){
+  const icon=ok?'✅':skipped?'⏭️':'❌';
+  const title=ok?'DOĞRU!':skipped?'GEÇİLDİ':'YANLIŞ!';
+  const hdCls=ok?'result-hd ok':'result-hd';
+  const tags=p.clubs.map(k=>`<span class="res-tag">${C[k]?.n||k}</span>`).join('');
+  const ptsH=ok&&bonus?`<div class="res-pts">+${bonus} PUAN${G.streak>1?' — 🔥 '+G.streak+' SERİ':''}</div>`:'';
+  const nextLbl=G.idx+1>=G.queue.length?'SONUÇLARI GÖR ▶':'SONRAKİ SORU ▶';
+  const ov=document.createElement('div');ov.className='overlay';ov.id='ov';
+  ov.innerHTML=`<div class="result-card"><div class="${hdCls}"><span class="res-icon">${icon}</span><div class="res-title">${title}</div></div><div class="result-body"><div class="res-player">${p.name}</div><div class="res-nat">${p.nat.toUpperCase()}</div>${ptsH}<div class="res-clubs">${tags}</div><button class="res-next" onclick="nextQ()">${nextLbl}</button></div></div>`;
+  document.body.appendChild(ov);
+}
+function nextQ(){document.getElementById('ov')?.remove();G.idx++;document.getElementById('score-val').textContent=G.score;loadQ();}
+
+// ═══ END ═══
+function endGame(){
+  clearInterval(G.timer);showScreen('end-screen');
+  const total=G.correct+G.wrong;const acc=total?Math.round(G.correct/total*100):0;
+  document.getElementById('final-score').textContent=G.score.toLocaleString('tr');
+  document.getElementById('st-cor').textContent=G.correct;
+  document.getElementById('st-wrg').textContent=G.wrong;
+  document.getElementById('st-str').textContent=G.maxStreak;
+  let stars='⭐',icon='😔',msg='Biraz daha çalışmak gerekiyor!';
+  if(acc>=90){stars='⭐⭐⭐';icon='🏆';msg='Mükemmel! Gerçek bir futbol gurusu!';}
+  else if(acc>=70){stars='⭐⭐⭐';icon='🥇';msg='Harika! Futbolu çok iyi biliyorsunuz!';}
+  else if(acc>=50){stars='⭐⭐';icon='⚽';msg='Fena değil! Biraz daha pratik yapın.';}
+  document.getElementById('final-stars').textContent=stars;
+  document.getElementById('end-score')?.remove;
+  document.getElementById('final-score').textContent=G.score.toLocaleString('tr');
+  document.getElementById('perf-msg').textContent=`${acc}% doğruluk — ${msg}`;
+  if(acc>=70)Sound.fanfare();
+}
+
+// ═══ INPUT ═══
+document.getElementById('guess-inp').addEventListener('keydown',e=>{if(e.key==='Enter')submitGuess();});
+</script>
+</body>
+</html>
